@@ -34,6 +34,17 @@
          {% if layout is defined %}data-nic-layout="{{ layout }}" inert{% else %}data-adapter-url="{{ url_for('main.nic_cards') }}" aria-busy="true"{% endif %}>
         {%- if layout is defined %}{% include "nic_cards.html" %}{% endif -%}
     </div>
+
+    <dialog id="nicRestoreDialog" class="workspace-dialog nic-restore-dialog" aria-labelledby="nicRestoreTitle"
+            data-preview-url="{{ url_for('main.restore_network_preview') }}">
+        <h2 id="nicRestoreTitle">Restore previous IPv4 settings</h2>
+        <p id="nicRestoreAdapter"></p>
+        <dl id="nicRestoreSettings" class="details"></dl>
+        <form method="dialog" class="actions">
+            <button class="btn secondary" type="submit" value="cancel" autofocus>Cancel</button>
+            <button class="btn" type="submit" value="restore">Restore settings</button>
+        </form>
+    </dialog>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='nic_order.js') }}?v=2"></script>

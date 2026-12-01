@@ -387,6 +387,44 @@ function showResponseNotice(responseHtml) {
     }
 }
 
+async function previewNicRestore(form) {
+    const dialog = document.getElementById('nicRestoreDialog');
+    if (dialog.open) return;
+
+    const adapter = new FormData(form).get('interface');
+    const url = new URL(dialog.dataset.previewUrl, window.location.href);
+    url.searchParams.set('interface', adapter);
+    const response = await fetch(url);
+    const settings = await response.json();
+    if (!response.ok) throw new Error(settings.message);
+    if (dialog.open || !form.isConnected || form.closest('.nic-card').classList.contains('is-busy')) return;
+
+    const dhcp = settings.dhcp_raw === 'Enabled';
+    const rows = [['Mode', dhcp ? 'DHCP (automatic IP and DNS)' : 'Static']];
+    if (!dhcp) {
+        rows.push(
+            ['IPv4 address', settings.ip || 'None'],
+            ['Subnet mask', settings.subnet || 'None'],
+            ['Gateway', settings.gateway || 'None'],
+            ['DNS servers', (settings.dns || []).join(', ') || 'None']
+        );
+    }
+    document.getElementById('nicRestoreAdapter').textContent = adapter;
+    document.getElementById('nicRestoreSettings').replaceChildren(...rows.flatMap(([label, value]) => {
+        const term = document.createElement('dt');
+        term.className = 'label';
+        term.textContent = label;
+        const description = document.createElement('dd');
+        description.textContent = value;
+        return [term, description];
+    }));
+
+    dialog.returnValue = '';
+    dialog.showModal();
+    await new Promise(resolve => dialog.addEventListener('close', resolve, {once: true}));
+    if (dialog.returnValue === 'restore') return JSON.stringify(settings);
+}
+
 function bindNicOperations(grid) {
     grid.querySelectorAll('.config-form, .priority-form, form[id^="release-"], form[id^="renew-"], form[id^="restore-"]').forEach(form => {
         form.addEventListener('submit', async event => {
@@ -395,16 +433,9 @@ function bindNicOperations(grid) {
             let restoreSettings;
             if (form.id.startsWith('restore-')) {
                 try {
-                    const name = new FormData(form).get('interface');
-                    const response = await fetch(`/restore-network/preview?interface=${encodeURIComponent(name)}`);
-                    const settings = await response.json();
-                    if (!response.ok) throw new Error(settings.message);
-                    const dhcp = settings.dhcp_raw === 'Enabled';
-                    const details = dhcp ? 'Mode: DHCP (automatic IP and DNS)' :
-                        `Mode: Static\nIP: ${settings.ip}\nSubnet: ${settings.subnet}\nGateway: ${settings.gateway || 'None'}\nDNS: ${(settings.dns || []).join(', ') || 'None'}`;
-                    restoreSettings = JSON.stringify(settings);
-                    if (!window.confirm(`Restore previous settings for ${name}?\n\n${details}\n\nApply these settings?`)) return;
-                    if (!form.isConnected || form.closest('.nic-card').classList.contains('is-busy')) return;
+                    restoreSettings = await previewNicRestore(form);
+                    if (!restoreSettings || nicGrid.inert || !form.isConnected ||
+                        form.closest('.nic-card').classList.contains('is-busy')) return;
                 } catch (error) {
                     showOperationNotice(error.message || 'Could not load previous settings.', 'error');
                     return;

@@ -132,7 +132,10 @@ class WorkspaceTests(unittest.TestCase):
         from previous_config import remember_config, get_previous_config
         settings = {"dhcp_raw": "Disabled", "ip": "192.0.2.10",
                     "subnet": "255.255.255.0", "gateway": "", "dns": ["192.0.2.1"]}
-        remember_config("Ethernet", settings)
+        legacy_settings = {**settings, "secondary_ips": [{"ip": "198.51.100.10", "prefix": 24}]}
+        remember_config("Ethernet", legacy_settings)
+        self.assertEqual(workspace.read_section("previous_network_configs")["Ethernet"], settings)
+        workspace.write_section("previous_network_configs", {"Ethernet": legacy_settings})
         client = authorized_client(app.create_app())
         self.assertEqual(client.get('/restore-network/preview?interface=Ethernet').json, settings)
         with patch.object(workspace, "snapshot_runtime"), patch.object(workspace, "restore_runtime"), patch('activity_utils.get_active_tasks', return_value=[]):

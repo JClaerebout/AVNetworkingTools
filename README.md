@@ -87,7 +87,6 @@ not `New-NetIPAddress` (which disables DHCP). macOS uses `ifconfig` aliases and
 the existing administrator authorization prompt. Addresses are temporary and may
 vanish on reboot, adapter reset or reconnect. The list always reads the OS; it is
 not a workspace preset and missing addresses are never recreated automatically.
-Restore previous includes captured secondary addresses when explicitly confirmed.
 Ambiguous addresses cannot be removed through the app.
 
 IP Scan lists active secondary subnets as additional source choices. All three

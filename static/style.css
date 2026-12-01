@@ -368,13 +368,9 @@ h1 { margin: 0; font-size: 24px; }
 }
 
 .priority-form {
-    display: flex;
-    align-items: center;
-    gap: 10px;
     margin: 0 0 12px;
 }
-.priority-form label { margin: 0; }
-.priority-form select { width: 90px; padding: 6px 8px; }
+.priority-form select { max-width: 90px; }
 
 .nic-refresh-controls {
     display: flex;
@@ -1664,6 +1660,14 @@ form {
 .workspace-dialog input, .workspace-dialog select { width: 100%; box-sizing: border-box; margin-bottom: 12px; }
 html[data-theme="light"] .workspace-dialog { background: #f3f5f7; color: #1f2933; }
 
+.nic-restore-dialog {
+    box-sizing: border-box;
+    width: min(440px, calc(100vw - 32px));
+    overflow-wrap: anywhere;
+}
+.nic-restore-dialog dd { margin: 0; }
+.nic-restore-dialog .actions { justify-content: flex-end; }
+
 .workspace-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 20px; }
 .workspace-columns section { min-width: 0; }
 @media (max-width: 600px) { .workspace-columns { grid-template-columns: 1fr; } }
@@ -1695,8 +1699,16 @@ html[data-theme="light"] .workspace-dialog { background: #f3f5f7; color: #1f2933
 .adapter-icon { color: var(--accent, #389bff); width: 38px; height: 38px; }
 .nic-card > .status { position: absolute; right: 18px; top: 22px; }
 .nic-card .details { margin-top: 16px; border: 1px solid var(--line); border-radius: 9px; padding: 12px; }
-.nic-card .config-form > div:not(.row):not(.actions), .nic-card .static-fields > div { display: grid; grid-template-columns: 125px minmax(0, 1fr); align-items: center; gap: 12px; }
-.nic-card .config-form label { margin: 0; }
+.nic-card { --nic-label-width: 140px; }
+.nic-card .priority-form,
+.nic-card .config-form > div:not(.row):not(.actions),
+.nic-card .static-fields > div {
+    display: grid;
+    grid-template-columns: var(--nic-label-width) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+.nic-card .priority-form label, .nic-card .config-form label { margin: 0; }
 .nic-card .static-fields { grid-template-columns: 1fr; }
 .nic-card .mode-pending { grid-column: 2; }
 .secondary-addresses { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -1724,7 +1736,7 @@ html[data-theme="light"] .workspace-dialog { background: #f3f5f7; color: #1f2933
 @media (max-width: 560px) {
  .secondary-form { grid-template-columns: 1fr 1fr; }
  .secondary-row { gap: 8px; }
- .nic-card .config-form > div:not(.row):not(.actions), .nic-card .static-fields > div { grid-template-columns: 90px minmax(0, 1fr); }
+ .nic-card { --nic-label-width: 90px; }
 }
 .secondary-check { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; color: var(--panel); background: var(--success, #67da8b); font-weight: bold; }
 .secondary-state { background: var(--success-soft, rgba(103, 218, 139, .15)); border-radius: 5px; padding: 2px 8px; font-size: 12px; }

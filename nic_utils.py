@@ -29,14 +29,8 @@ def restore_previous_config(interface_name):
     if not previous:
         return False, "No previous settings are available for this interface."
     if previous.get('dhcp_raw') == 'Enabled':
-        ok, message = set_dhcp(interface_name)
-    else:
-        ok, message = set_static(interface_name, previous['ip'], previous['subnet'], previous.get('gateway', ''), previous.get('dns', []))
-    if not ok:
-        return ok, message
-    from secondary_ip import restore_secondary
-    restored, detail = restore_secondary(interface_name, previous)
-    return restored, message + detail
+        return set_dhcp(interface_name)
+    return set_static(interface_name, previous['ip'], previous['subnet'], previous.get('gateway', ''), previous.get('dns', []))
 
 
 def _ps_literal(value):

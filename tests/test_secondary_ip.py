@@ -99,12 +99,6 @@ class SecondaryTests(unittest.TestCase):
         self.assertEqual(row.skip, 1)
         self.assertEqual(list(row.address.raw)[4:8], [192, 168, 0, 100])
 
-    def test_restore_reconciles_live_aliases(self):
-        old = adapter(entries=[alias()])
-        with patch('nic_utils.get_nics', return_value=[adapter()]), patch.object(secondary, 'change_secondary', return_value=(True, 'ok')) as change:
-            self.assertTrue(secondary.restore_secondary('Ethernet', old)[0])
-            change.assert_called_once_with(12, '192.168.0.100', '255.255.255.0')
-
     def test_preview_warns_before_overlap_without_mutation(self):
         with patch('nic_utils.get_nics', return_value=[adapter()]), patch.object(secondary, '_change') as change:
             ok, message = secondary.change_secondary(12, '10.0.0.3', '255.255.255.0', preview=True)

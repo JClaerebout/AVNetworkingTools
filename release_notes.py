@@ -6,8 +6,8 @@ from version import APP_VERSION
 STATE_FILE = BASE_DIR / "release_notes_seen.json"
 # Keep these highlights short and update them with each release.
 RELEASE_NOTES = (
-    "Return to NICs and see the last known adapters immediately while current settings load in the background.",
-    "Refresh adapter status and detect connected or disconnected adapters without reloading the NICs page.",
+    "Preview the saved primary IPv4 settings in an in-app dialog before restoring them.",
+    "Align the priority and network configuration controls across NIC cards.",
 )
 
 

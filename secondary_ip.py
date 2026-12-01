@@ -198,33 +198,6 @@ def change_secondary(index, ip, mask='', remove=False, preview=False, expected_n
             return False, str(exc) + rollback
 
 
-def _restore_secondary(name, previous):
-    """Reconcile a confirmed snapshot with live aliases, never saved workspace state."""
-    from nic_utils import get_nics
-    if 'secondary_ips' not in previous:
-        return True, ''
-    desired = {a['ip']: a for a in previous['secondary_ips']}
-    current = next(n for n in get_nics() if n['name'] == name)
-    for entry in current.get('secondary_ips', []):
-        if entry['ip'] not in desired:
-            if not entry.get('removable'):
-                return False, 'Primary restored, but an ambiguous secondary address needs manual review.'
-            ok, message = change_secondary(current['if_index'], entry['ip'], remove=True)
-            if not ok:
-                return False, 'Primary restored; secondary restore incomplete: ' + message
-    current = next(n for n in get_nics() if n['name'] == name)
-    present = {a['ip']: a for a in current.get('secondary_ips', [])}
-    for ip, entry in desired.items():
-        if ip in present and present[ip]['prefix'] != entry['prefix']:
-            return False, 'Primary restored; a secondary subnet changed. Review it manually.'
-        if ip not in present:
-            mask = str(ipaddress.IPv4Network(f"0.0.0.0/{entry['prefix']}").netmask)
-            ok, message = change_secondary(current['if_index'], ip, mask)
-            if not ok:
-                return False, 'Primary restored; secondary restore incomplete: ' + message
-    return True, ' Secondary addresses restored.'
-
-
 def source_for_target(target):
     """Bind a secondary source only for an unambiguous most-specific subnet."""
     try:
@@ -261,10 +234,3 @@ def _all_local_ipv4():
             raise RuntimeError(err or 'Cannot check local address duplicates.')
         return set(re.findall(r'^\s*inet (\S+)', out, re.M))
     return set()
-
-
-def restore_secondary(name, previous):
-    try:
-        return _restore_secondary(name, previous)
-    except Exception as exc:
-        return False, f' Primary restore was requested, but secondary restore could not be verified: {exc or "adapter unavailable"}.'

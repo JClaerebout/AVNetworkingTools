@@ -1,3 +1,12 @@
+# V2.3.2 — 2026-12-01
+
+- **Restore previous** opens an in-app confirmation with the selected adapter and its saved primary IPv4 settings. Secondary addresses are excluded from the saved configuration used for restore.
+- Align the NIC priority and network configuration fields across adapter cards.
+
+## Packages
+
+Windows x64 uses `AVNetworkingTools.exe`. Apple Silicon uses `AVNetworkingTools-macOS-arm64.dmg`. The macOS package is ad-hoc signed. Developer ID signing and notarization are pending.
+
 # V2.2.0 — 2026-11-22
 
 - Add and remove temporary secondary IPv4 addresses on Windows and macOS, with subnet previews and source selection for scans and ping.

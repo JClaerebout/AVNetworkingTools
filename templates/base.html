@@ -39,7 +39,7 @@
             color: #1f2933;
         }
     </style>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=checkbox-alignment-1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=nic-restore-dialog">
 </head>
 <body data-platform="{{ 'macos' if macos else 'windows' }}">
 {% set current_endpoint = request.endpoint or '' %}
@@ -149,7 +149,7 @@
 </div>
 
 <script
-    src="{{ url_for('static', filename='app.js') }}?v=nic-snapshot-1"
+    src="{{ url_for('static', filename='app.js') }}?v=nic-restore-dialog"
     data-ip-scan-status-url="{{ url_for('main.ip_scan_status') }}"
 ></script>
 <script src="{{ url_for('static', filename='enter_shortcuts.js') }}?v=2"></script>
